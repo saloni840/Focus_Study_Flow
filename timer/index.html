@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StudyFlow — Focus Timer &amp; Stopwatch</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" crossorigin="anonymous" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="top-header">
+    <div class="logo-group">
+      <div class="logo"><i class="fas fa-brain"></i><span>StudyFlow</span></div>
+      <div class="bg-pill" id="bgSyncPill"><span class="pulse-dot"></span><span>Background Ready</span></div>
+    </div>
+
+    <div class="header-actions">
+      <button class="pill-btn" id="notifyBtn"><i class="fas fa-bell"></i><span id="notifyBtnText">Alerts</span></button>
+      <button class="pill-btn" id="pipBtn"><i class="fas fa-up-right-from-square"></i><span>Mini Window</span></button>
+      <button class="pill-btn" id="themeToggleBtn"><i class="fas fa-moon" id="themeIcon"></i><span id="themeLabel">Dark</span></button>
+    </div>
+
+    <div class="stats">
+      <div class="stat-item"><div class="stat-value" id="totalFocusTime">0h 0m</div><div class="stat-label">Focus Time</div></div>
+      <div class="stat-item"><div class="stat-value" id="tasksCompleted">0</div><div class="stat-label">Tasks Done</div></div>
+      <div class="stat-item"><div class="stat-value" id="pomodoroCount">0</div><div class="stat-label">Sessions</div></div>
+      <div class="stat-item streak"><div class="stat-value"><i class="fas fa-fire"></i> <span id="studyStreak">0</span>d</div><div class="stat-label">Streak</div></div>
+    </div>
+  </header>
+
+  <div class="goal-banner">
+    <div class="goal-info">
+      <span><i class="fas fa-bullseye"></i> Today's Goal: <strong id="todayMinutesText">0</strong> / <strong id="dailyGoalText">120</strong> min</span>
+      <button class="goal-edit-btn" id="editGoalBtn"><i class="fas fa-pen"></i> Edit Goal</button>
+    </div>
+    <div class="goal-track"><div class="goal-fill" id="goalFill"></div></div>
+  </div>
+
+  <main class="container">
+    <!-- Left Column: Timer / Pomodoro / Stopwatch + Soundscape -->
+    <section class="column">
+      <div class="timer-section" id="timerCard">
+        <button class="achievement-badge" id="achievementsBtn">
+          <i class="fas fa-trophy"></i><span id="activeBadgeTitle">Focus Starter</span>
+        </button>
+
+        <div class="mode-switcher" role="tablist">
+          <button class="mode-tab active" data-mode="timer"><i class="fas fa-hourglass-half"></i> Timer</button>
+          <button class="mode-tab" data-mode="pomodoro"><i class="fas fa-repeat"></i> Pomodoro</button>
+          <button class="mode-tab" data-mode="stopwatch"><i class="fas fa-stopwatch"></i> Stopwatch</button>
+        </div>
+
+        <div class="timer-header">
+          <h2 id="modeHeading">Deep Focus Timer</h2>
+          <p id="modeSubheading">Set your study duration and start focusing</p>
+        </div>
+
+        <div class="active-task-pill">
+          <i class="fas fa-crosshairs"></i>
+          <span id="activeTaskName">No task linked — pick one from Study Tasks</span>
+          <button class="clear-active-task" id="clearActiveTaskBtn" style="display:none;" title="Unlink"><i class="fas fa-times"></i></button>
+        </div>
+
+        <div class="timer-status" id="timerStatus">Ready to start</div>
+
+        <div class="timer-display">
+          <span id="timerMainText">60:00</span><span class="timer-subms" id="timerMsText" style="display:none;">.00</span>
+        </div>
+
+        <div class="timer-progress"><div class="progress-bar" id="progressBar"></div></div>
+
+        <div class="timer-controls">
+          <button class="timer-btn start" id="startBtn"><i class="fas fa-play"></i><span id="startBtnText">Start</span></button>
+          <button class="timer-btn pause" id="pauseBtn"><i class="fas fa-pause"></i><span>Pause</span></button>
+          <button class="timer-btn lap" id="lapBtn" style="display:none;"><i class="fas fa-flag"></i><span>Lap</span></button>
+          <button class="timer-btn skip" id="skipPhaseBtn" style="display:none;"><i class="fas fa-forward-step"></i><span>Skip</span></button>
+          <button class="timer-btn reset" id="resetBtn"><i class="fas fa-redo"></i><span>Reset</span></button>
+        </div>
+
+        <!-- Timer Presets -->
+        <div class="timer-settings" id="timerSettingsPanel">
+          <h3><i class="fas fa-clock"></i> Set Duration</h3>
+          <div class="duration-buttons">
+            <button class="duration-btn" data-minutes="25">25 min</button>
+            <button class="duration-btn" data-minutes="45">45 min</button>
+            <button class="duration-btn active" data-minutes="60">60 min</button>
+            <button class="duration-btn" data-minutes="90">90 min</button>
+            <button class="duration-btn" data-minutes="120">2 hours</button>
+            <button class="duration-btn" data-minutes="180">3 hours</button>
+          </div>
+          <div class="custom-duration">
+            <input type="number" id="customDuration" min="1" max="720" placeholder="Custom minutes (e.g., 75)" />
+            <button id="setCustomBtn"><i class="fas fa-check"></i> Set</button>
+          </div>
+        </div>
+
+        <!-- Pomodoro Info -->
+        <div class="timer-settings" id="pomodoroSettingsPanel" style="display:none;">
+          <h3><i class="fas fa-seedling"></i> Pomodoro Cycle</h3>
+          <div class="pomo-cycle-info">
+            <button class="pomo-badge active" id="pomoWorkBadge">Focus: 25m</button>
+            <button class="pomo-badge" id="pomoShortBadge">Short Break: 5m</button>
+            <button class="pomo-badge" id="pomoLongBadge">Long Break: 15m</button>
+          </div>
+          <p class="pomo-hint" id="pomoRoundText">Round 1 of 4 • Auto-advances with alert</p>
+        </div>
+
+        <!-- Stopwatch Laps -->
+        <div class="timer-settings" id="stopwatchLapsPanel" style="display:none;">
+          <div class="laps-header">
+            <h3><i class="fas fa-flag-checkered"></i> Laps (<span id="lapCount">0</span>)</h3>
+            <div class="laps-actions">
+              <button class="mini-glass-btn" id="logStopwatchBtn"><i class="fas fa-bookmark"></i> Log Session</button>
+              <button class="mini-glass-btn" id="clearLapsBtn"><i class="fas fa-trash"></i> Clear</button>
+            </div>
+          </div>
+          <div class="laps-list" id="lapsList"></div>
+        </div>
+      </div>
+
+      <!-- Ambient Soundscape -->
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-headphones"></i> Ambient Soundscape</h2>
+          <div class="sound-master">
+            <input type="range" id="masterVolume" min="0" max="100" value="60" aria-label="Master Volume" />
+            <button class="btn-muted" id="stopAllSoundsBtn"><i class="fas fa-volume-xmark"></i> Mute</button>
+          </div>
+        </div>
+        <div class="sound-grid">
+          <button class="sound-tile" data-sound="rain"><i class="fas fa-cloud-rain"></i><span>Soft Rain</span></button>
+          <button class="sound-tile" data-sound="brown"><i class="fas fa-wind"></i><span>Brown Noise</span></button>
+          <button class="sound-tile" data-sound="fire"><i class="fas fa-fire-flame-curved"></i><span>Fireplace</span></button>
+          <button class="sound-tile" data-sound="binaural"><i class="fas fa-wave-square"></i><span>40Hz Focus</span></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right Column: Study Tasks + Quick Notes -->
+    <section class="column">
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-tasks"></i> Study Tasks</h2>
+          <div class="btn-row">
+            <button class="btn-muted" id="clearCompletedBtn"><i class="fas fa-broom"></i> Clear Done</button>
+            <button class="btn-primary" id="openAddTaskBtn"><i class="fas fa-plus"></i> Add Task</button>
+          </div>
+        </div>
+
+        <input type="text" class="search-input" id="taskSearchInput" placeholder="Search study tasks..." />
+
+        <div class="task-filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="pending">Pending</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+          <button class="filter-btn" data-filter="high">High Priority</button>
+        </div>
+
+        <div class="task-list" id="taskList"></div>
+        <div class="empty-state" id="emptyState">
+          <i class="fas fa-clipboard-list"></i>
+          <h3>No tasks yet</h3>
+          <p>Add your first study task to get started</p>
+        </div>
+
+        <div class="task-stats">
+          <div class="stat-box"><div class="value" id="totalTasks">0</div><div class="label">Total</div></div>
+          <div class="stat-box"><div class="value" id="completedTasks">0</div><div class="label">Completed</div></div>
+          <div class="stat-box"><div class="value" id="pendingTasks">0</div><div class="label">Pending</div></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2><i class="fas fa-sticky-note"></i> Quick Notes</h2>
+          <div class="btn-row">
+            <span class="notes-meta" id="notesWordCount">0 words</span>
+            <button class="btn-primary" id="saveNotesBtn"><i class="fas fa-save"></i> Save</button>
+            <button class="btn-muted" id="exportNotesBtn"><i class="fas fa-download"></i> Export</button>
+            <button class="btn-muted" id="clearNotesBtn"><i class="fas fa-trash"></i> Clear</button>
+          </div>
+        </div>
+        <textarea class="notes-content" id="notesContent" placeholder="Write your study notes here..."></textarea>
+      </div>
+    </section>
+  </main>
+
+  <!-- Add Task Modal -->
+  <div class="modal" id="addTaskModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3>Add New Task</h3>
+        <button class="close-modal" id="closeAddTaskBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <input type="text" class="modal-input" id="taskTitle" placeholder="Task title" />
+      <div class="modal-row">
+        <select class="modal-input" id="taskPriority">
+          <option value="low">Low Priority</option>
+          <option value="medium" selected>Medium Priority</option>
+          <option value="high">High Priority</option>
+        </select>
+        <select class="modal-input" id="taskCategory">
+          <option value="general">General Study</option>
+          <option value="math">Mathematics</option>
+          <option value="science">Science</option>
+          <option value="language">Language</option>
+          <option value="history">History</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-muted" id="cancelAddTaskBtn">Cancel</button>
+        <button class="btn-primary" id="confirmAddTaskBtn">Add Task</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Achievements Modal -->
+  <div class="modal" id="achievementsModal">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h3><i class="fas fa-trophy" style="color: var(--warning);"></i> Achievements</h3>
+        <button class="close-modal" id="closeAchievementsBtn"><i class="fas fa-times"></i></button>
+      </div>
+      <div class="achievements-grid" id="achievementsGrid"></div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="floating-notification" id="notification">
+    <div class="notification-icon"><i class="fas fa-check"></i></div>
+    <div>
+      <div class="notification-title" id="notificationTitle"></div>
+      <div class="notification-message" id="notificationMessage"></div>
+    </div>
+  </div>
+
+  <script src="logic.js"></script>
+</body>
+</html>
